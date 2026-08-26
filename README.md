@@ -34,8 +34,9 @@ conda create -n sot-rm python=3.12
 
 ```bash
 pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
-pip install rdkit 
-pip install torch pytorch-lightning rdkit ase pymatgen tqdm
+pip install rdkit pytorch-lightning=2.5.3
+pip install ase pymatgen tqdm einops tensorboard scipy
+conda install openbabel -c conda-forge 
 ```
 
 4. Install the project package:
@@ -68,7 +69,7 @@ Datasets are located in the `datasets/` directory, organized by two task types:
 **Data Format Description**:
 - `.rptrajs`: Reaction path trajectory data, including reactant, product, and complete trajectory information
 - `.rpgs`: Reaction graph data, including reactant, product, and reference transition state structures
-
+These files can be downloaded from https://drive.google.com/drive/folders/1tg799JSqdU61DrY6E3HFmYf9FyWyl8lS?usp=drive_link or https://figshare.com/account/articles/33338826
 ## Model Training
 
 ### Path Task Training
@@ -363,15 +364,28 @@ The `models/` directory contains the following pretrained models:
    - Path model trained with SOT-RM (Shortcut Optimized Training with Reaction Mapping) method
    - Recommended for practical reaction path prediction
 
+3. **PathNet_on_Halo8.ckpt**
+   - Path model pretrained on RGD1-XTB and finetuned on Halo8
+
 ### TS Models
 
-3. **TSNet_on_RGD1-XTB.ckpt**
+1. **TSNet_on_RGD1-XTB.ckpt**
    - Transition state generation model pretrained on RGD1-XTB dataset
-   - For direct prediction on RGD1-XTB test set or initialization for T1X fine-tuning
+   - For direct prediction on RGD1-XTB test set or initialization for fine-tuning
 
-4. **SOT-RM_TSNet.ckpt**
-   - TS model trained with SOT-RM method
-   - Recommended for practical transition state prediction
+2. **SOT-RM_TSNet.ckpt**
+   - TS model pretrained on RGD1-XTB and finetuned on Transition1x
+
+3. **TSNet_on_T1X_2p3p4p.ckpt**
+   - TS model pretrained on RGD1-XTB and finetuned on Transition1x_2p3p4p
+
+4. **TSNet_on_T1X_TMC.ckpt**
+   - TS model pretrained on RGD1-XTB and finetuned on Transition1x_TMC
+
+5. **TSNet_on_Halo8.ckpt**
+   - TS model pretrained on RGD1-XTB and finetuned on Halo8
+
+These model checkpoints are avaliable from https://figshare.com/account/articles/33338826 or https://drive.google.com/drive/folders/1tg799JSqdU61DrY6E3HFmYf9FyWyl8lS?usp=drive_link
 
 ### Model Selection Recommendations
 
