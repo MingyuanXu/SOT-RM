@@ -1,0 +1,8 @@
+{
+	"LR":0.0002,
+	"MAX_ATOMS":256,
+	"N_LAYERS":24,
+	"CUDA_VISIBLE_DEVICES":"7",
+	"NEW_ATOMS":["Ge", "Se", "Ag", "Pd", "Pt", "Rh", "Ru", "Ir", "Os", "Au", "Ti", "Zn", "Cu", "Ni", "Co", "Fe"],
+	"BATCH_SIZE":16
+}

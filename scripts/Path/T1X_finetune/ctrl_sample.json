@@ -1,0 +1,8 @@
+{
+    "N_LAYERS":8,
+    "N_FRAMES":10,
+    "LR":0.0005,
+    "CUDA_VISIBLE_DEVICES":"1",
+    "BATCH_SIZE":4,
+    "MAX_STEPS":128
+}

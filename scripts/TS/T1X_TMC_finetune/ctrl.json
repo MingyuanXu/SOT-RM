@@ -1,0 +1,16 @@
+{
+	"LR":0.0002,
+	"MAX_ATOMS":256,
+	"N_LAYERS":24,
+	"CUDA_VISIBLE_DEVICES":"2,3,4,5,6",
+	"BATCH_SIZE":4,
+	"NEW_ATOMS":["Ge", "Se", "Ag", "Pd", "Pt", "Rh", "Ru", "Ir", "Os", "Au", "Ti", "Zn", "Cu", "Ni", "Co", "Fe"],
+	"ATOM_INIT_MAP":{    
+		"F": "H", "Cl": "H", "Br": "H", "I": "H",     
+    	"P": "N", "As": "N",
+    	"S": "O", "Se": "O",
+    	"Si": "C", "Ge": "C",
+    	"B": "C", "Al": "C", 
+    	"Hg": "H", "Bi": "H",                         
+    	"Ag": "H", "Pd": "H", "Pt": "H", "Rh": "H"}
+}
