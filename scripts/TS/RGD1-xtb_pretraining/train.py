@@ -1,3 +1,4 @@
+from scts.cli import gpu_count, training_args
 from scts.comparm import GP, Update_PARAMS
 from scts.models.interface import SCTS_Model
 
@@ -10,12 +11,12 @@ import torch
 from rdkit import Chem 
 
 parser=arg.ArgumentParser(description='MolGenFlows')
-parser.add_argument('--config',type=str,default='config.json')
-args=parser.parse_args()
+parser.add_argument('--config',type=str,default='ctrl.json')
+args = training_args(parser, data_dir="./", extension="rpgs", epochs=1000000)
 jsonfile=args.config
 GP=Update_PARAMS(GP,jsonfile)
 
-os.environ["CUDA_VISIBLE_DEVICES"]=GP.CUDA_VISIBLE_DEVICES
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", GP.CUDA_VISIBLE_DEVICES)
 torch.set_float32_matmul_precision("high")
 L.seed_everything(12345)
 
@@ -35,14 +36,14 @@ model=SCTS_Model(
                   add_noncond_loss=True,
                )
 
-model.Train(data_path='./',
-            epochs=1000000,
+model.Train(data_path=args.data_dir,
+            epochs=args.epochs,
+            val_check_epochs=min(2, args.epochs),
             lr_schedule="constant",
-            save_path='./models',
+            save_path=args.save_dir,
             project_name="SCTS_RGD1-XTB",
-            load_cpkt="./models/restart.ckpt",
             lr=GP.LR,
             debug=False,
-            ngpus=4,
+            ngpus=gpu_count(),
             batchsize=GP.BATCH_SIZE,
             )

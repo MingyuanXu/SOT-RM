@@ -278,7 +278,7 @@ class SCTS_Model:
                 n_samples=1000,            
                 load_ckpt=None,
                 with_rp_coords=True, 
-                batchsize=4,mini_batchsize=4):
+                batchsize=4,mini_batchsize=4, has_reference=True):
         
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
@@ -307,7 +307,8 @@ class SCTS_Model:
         tscoords = rpg.tscoords.numpy()
         self.record_ts_to_xyz([(natoms, atomics, rcoords, 0.0)], savefile=f"{save_path}/{rpg.rxnid}_r.xyz")
         self.record_ts_to_xyz([(natoms, atomics, pcoords, 0.0)], savefile=f"{save_path}/{rpg.rxnid}_p.xyz")
-        self.record_ts_to_xyz([(natoms, atomics, tscoords, 0.0)], savefile=f"{save_path}/{rpg.rxnid}_ref.xyz")
+        if has_reference:
+            self.record_ts_to_xyz([(natoms, atomics, tscoords, 0.0)], savefile=f"{save_path}/{rpg.rxnid}_ref.xyz")
 
         outputs=[]
         test_dl= self.data_module.test_dataloader()
@@ -329,8 +330,9 @@ class SCTS_Model:
                     predicted = cuda_model._generate(atomics, redges, pedges, noise, masks, rcoords=None, pcoords=None, inference_steps=inference_steps)
                 nts=predicted["tscoords"].shape[0]
 
-                rmsd=cuda_model.conf_rmsd(predicted["tscoords"], tscoords, masks)
-                rmsds+=rmsd
+                if has_reference:
+                    rmsd=cuda_model.conf_rmsd(predicted["tscoords"], tscoords, masks)
+                    rmsds+=rmsd
                 generations=[]
                 for i in range(nts):
                     natoms=masks[i].sum()
@@ -344,8 +346,8 @@ class SCTS_Model:
                     generations.append((natoms,tokens,conf,E_a))
                     
                 outputs+=generations
-        rmsd_mean=np.mean(rmsds)
-        rmsd_min=np.min(rmsds)
+        rmsd_mean=np.mean(rmsds) if has_reference else None
+        rmsd_min=np.min(rmsds) if has_reference else None
 
         savefile= Path(save_path)/f"{rpg.rxnid}_ts.xyz"
         self.record_ts_to_xyz(outputs, savefile)
@@ -663,7 +665,7 @@ class SCPath_Model:
                 n_samples=4,            
                 load_ckpt=None, 
                 with_rp_coords=True,
-                batchsize=4,mini_batchsize=4):
+                batchsize=4,mini_batchsize=4, has_reference=True):
         
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
@@ -693,7 +695,8 @@ class SCPath_Model:
         trajcoords = rptraj.trajcoords.numpy()
         self.record_struct_to_xyz([(natoms, atomics, rcoords)], savefile=f"{save_path}/{rptraj.rxnid}_r.xyz")
         self.record_struct_to_xyz([(natoms, atomics, pcoords)], savefile=f"{save_path}/{rptraj.rxnid}_p.xyz")
-        self.record_trajs_to_xyz([(natoms, atomics, trajcoords)], savefile=f"{save_path}/{rptraj.rxnid}_reftraj.xyz")
+        if has_reference:
+            self.record_trajs_to_xyz([(natoms, atomics, trajcoords)], savefile=f"{save_path}/{rptraj.rxnid}_reftraj.xyz")
 
         outputs=[]
         test_dl= self.data_module.test_dataloader()
@@ -717,14 +720,15 @@ class SCPath_Model:
                     predicted = cuda_model._generate(atomics, redges, pedges, noise, masks, rcoords=None, pcoords=None, inference_steps=inference_steps,with_cond=False)
                 nts=predicted["trajcoords"].shape[0]
                 
-                target={"trajcoords": batch["trajcoords"]*self.coord_std,}
-                B,S,N,_=predicted["trajcoords"].shape
-                predicted_traj=predicted["trajcoords"].reshape(-1,N,3).cuda()
-                target_traj=target["trajcoords"].reshape(-1,N,3).cuda()
+                if has_reference:
+                    target={"trajcoords": batch["trajcoords"]*self.coord_std,}
+                    B,S,N,_=predicted["trajcoords"].shape
+                    predicted_traj=predicted["trajcoords"].reshape(-1,N,3).cuda()
+                    target_traj=target["trajcoords"].reshape(-1,N,3).cuda()
 
-                masks = masks.unsqueeze(1).tile((1,S,1)).reshape(-1,N).cuda()
-                rmsd = cuda_model.conf_rmsd(predicted_traj, target_traj, masks)
-                rmsds+=rmsd
+                    frame_masks = masks.unsqueeze(1).tile((1,S,1)).reshape(-1,N).cuda()
+                    rmsd = cuda_model.conf_rmsd(predicted_traj, target_traj, frame_masks)
+                    rmsds+=rmsd
                 generations=[]
                 for i in range(nts):
                     natoms=masks[i].sum()
@@ -738,9 +742,10 @@ class SCPath_Model:
                     
                 outputs+=generations
         
-        rmsd_mean=np.mean(rmsds)
+        rmsd_mean=np.mean(rmsds) if has_reference else None
 
-        print(f"{rptraj.rxnid} Mean RMSD Considering Chirality: {rmsd_mean:.3f} Angstrom")
+        if has_reference:
+            print(f"{rptraj.rxnid} Mean RMSD Considering Chirality: {rmsd_mean:.3f} Angstrom")
         savefile= Path(save_path)/f"{rptraj.rxnid}_traj.xyz"
         self.record_trajs_to_xyz(outputs, savefile)
         return rmsd_mean

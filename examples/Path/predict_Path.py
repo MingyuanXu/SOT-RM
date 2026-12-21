@@ -1,3 +1,4 @@
+from scts.cli import parse_bool
 from scts.models.interface import SCPath_Model
 from scts.data.datamodule import RPTrajDataModule
 from scts.comparm import GP,Update_PARAMS
@@ -17,16 +18,16 @@ parser.add_argument('-r','--rxyz',type=str,default='reactant.xyz')
 parser.add_argument('-p','--pxyz',type=str,default='product.xyz')
 parser.add_argument('--inference_steps', type=int, default=128, choices=[1,2,4,8,16,32,64,128],)
 parser.add_argument('--n_samples', type=int, default=4,)
-parser.add_argument('--ckpt_path', type=str, default='./SOT-RM_PathNet.ckpt',)
+parser.add_argument('--ckpt_path', type=str, default='../../models/SOT-RM_PathNet.ckpt',)
 parser.add_argument('--save_dir', type=str, default='./samples/',)
-parser.add_argument('--with_rp_coords', type=bool, default=True,)
+parser.add_argument('--with_rp_coords', type=parse_bool, default=True,)
 parser.add_argument('--rxnid', type=str, default='test',)
 
 args=parser.parse_args()
 jsonfile=args.input
 
 GP=Update_PARAMS(GP,jsonfile)
-os.environ["CUDA_VISIBLE_DEVICES"]=GP.CUDA_VISIBLE_DEVICES
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", GP.CUDA_VISIBLE_DEVICES)
 os.environ["CUDA_LAUNCH_BLOCKING"]="0"
 
 model=SCPath_Model(
@@ -46,8 +47,9 @@ model=SCPath_Model(
 
 rptraj=create_RPTraj_for_prediction(args.rxyz,args.pxyz,rxnid=args.rxnid)
 
-rmsd_mean=model.Sample(rptraj=rptraj,
-                        save_path=args.save_dir, 
+model.Sample(rptraj=rptraj,
+                        save_path=args.save_dir,
+                        has_reference=False, 
                         inference_steps=args.inference_steps,
                         n_samples=args.n_samples,
                         load_ckpt=args.ckpt_path,

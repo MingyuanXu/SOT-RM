@@ -1,3 +1,4 @@
+from scts.cli import parse_bool
 from scts.models.interface import SCPath_Model
 from scts.data.datamodule import RPTrajDataModule
 from scts.comparm import GP,Update_PARAMS
@@ -13,15 +14,15 @@ parser = arg.ArgumentParser(description="SOT-RM Path Sampling")
 parser.add_argument('-i','--input', default='ctrl_sample.json')
 parser.add_argument('--test_rptrajs_path', type=str, default='../../../datasets/Path/RGD1-XTB_test.rptrajs', )
 parser.add_argument('--inference_steps', type=int, default=128, choices=[1,2,4,8,16,32,64,128], )
-parser.add_argument('--ckpt_path', type=str, default='./PathNet_on_RGD1-XTB.ckpt', )
-parser.add_argument('--with_rp_coords', type=bool, default=True, )
+parser.add_argument('--ckpt_path', type=str, default='../../../models/PathNet_on_RGD1-XTB.ckpt', )
+parser.add_argument('--with_rp_coords', type=parse_bool, default=True, )
 
 
 args=parser.parse_args()
 jsonfile=args.input
 
 GP=Update_PARAMS(GP,jsonfile)
-os.environ["CUDA_VISIBLE_DEVICES"]=GP.CUDA_VISIBLE_DEVICES
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", GP.CUDA_VISIBLE_DEVICES)
 os.environ["CUDA_LAUNCH_BLOCKING"]="0"
 
 model=SCPath_Model(
@@ -47,5 +48,4 @@ rmsd_mean, total_time = model.Eval(rptrajs=test_rptrajs,
                                 with_rp_coords=args.with_rp_coords,
                                 batchsize=4,
                                 mini_batchsize=4)
-
-
+print(f"Total inference time: {total_time:.3f} s")

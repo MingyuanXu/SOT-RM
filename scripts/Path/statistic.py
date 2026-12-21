@@ -13,15 +13,19 @@ import argparse
 from scts.comparm import GP 
 from scts.data.datamodule import RPTrajDataModule
 
-parser = argparse.ArgumentParser(description="SOT-RM TS RMSD evaluation")
+parser = argparse.ArgumentParser(description="SOT-RM Path RMSD evaluation")
 
 parser.add_argument('--test_rptrajs_path', type=str, default='../../datasets/Path/t1x_test.rptrajs', )
-parser.add_argument('--dir', type=str, default='./T1X_finetune/samples/', )
+parser.add_argument('--dir', type=str, default='./T1X_finetune/samples_128_True/', )
 parser.add_argument('--traj_step', type=int, default=10, )
 parser.add_argument('--ntraj_per_rxn', type=int, default=4, )
 parser.add_argument('--output', type=str, default='./rmsd_summary.csv', )
 
 args = parser.parse_args()
+if not Path(args.dir).is_dir():
+    parser.error(f"Missing samples directory {args.dir}. Run sample.py first and check --dir.")
+output_csv = Path(args.output)
+output_csv.parent.mkdir(parents=True, exist_ok=True)
 
 GP.update()
 
@@ -81,7 +85,7 @@ def summarize_rmsd(namelist, output_csv):
                         
                         elif 'Overall Min Path RMSD:' in line:
                             min_path = float(line.split(':')[1].strip())
-                    if all([mean_path,  min_path]):
+                    if mean_path is not None and min_path is not None:
                         writer.writerow([rxnid, f"{mean_path:.4f}", f"{min_path:.4f}"])
                     else:
                         print(f"Warning: Incomplete data for {rxnid}")
@@ -96,7 +100,7 @@ mean_rmsd_pathes = []
 min_rmsd_pathes = []
 
 # Parallel processing
-num_processes = min(cpu_count(), len(namelist))  # Use available CPUs or number of tasks
+num_processes = min(cpu_count(), len(namelist), 8)
 
 with Pool(processes=num_processes) as pool:
     # Prepare arguments for each task
@@ -105,6 +109,5 @@ with Pool(processes=num_processes) as pool:
     results = pool.starmap(analyze_path_rmsd, args_list)
 
 # Summarize results to CSV
-output_csv = datapath+f"rmsd_summary.csv"
 summarize_rmsd(namelist, output_csv)
 print(f"Summary written to {output_csv}")

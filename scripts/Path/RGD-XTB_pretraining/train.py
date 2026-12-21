@@ -1,3 +1,4 @@
+from scts.cli import gpu_count, training_args
 from scts.models.interface import SCPath_Model
 from scts.comparm import GP,Update_PARAMS
 import pickle 
@@ -9,12 +10,12 @@ from tqdm import tqdm
 
 import argparse as arg
 parser = arg.ArgumentParser(description="SCPath")
-parser.add_argument('-i','--input')
-args=parser.parse_args()
+parser.add_argument('-i','--input', default='ctrl.json')
+args = training_args(parser, data_dir="./", extension="rptrajs", epochs=1000)
 jsonfile=args.input
 
 GP=Update_PARAMS(GP,jsonfile)
-os.environ["CUDA_VISIBLE_DEVICES"]=GP.CUDA_VISIBLE_DEVICES
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", GP.CUDA_VISIBLE_DEVICES)
 os.environ["CUDA_LAUNCH_BLOCKING"]="0"
 
 model=SCPath_Model(
@@ -32,14 +33,12 @@ model=SCPath_Model(
     d_edge=32,
 )
 
-data_path=Path("./")
-
-model.Train(data_path=data_path,
-            epochs=1000, 
-            save_path="./models", 
+model.Train(data_path=args.data_dir,
+            epochs=args.epochs, 
+            save_path=args.save_dir,
             project_name="SCPath_RGD1_XTB", 
             lr=GP.LR, 
-            ngpus=8, 
+            ngpus=gpu_count(),
             batchsize=GP.BATCH_SIZE,
             mini_batchsize=2,
             lr_schedule="constant"

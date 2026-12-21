@@ -1,3 +1,4 @@
+from scts.cli import parse_bool
 from scts.comparm import GP, Update_PARAMS
 from scts.models.interface import SCTS_Model
 from scts.data.datamodule import RPGDataModule  
@@ -11,19 +12,19 @@ from rdkit import Chem
 from pathlib import Path
 from scts.data.rpgraph import RPGraph
 from tqdm import tqdm
-parser = arg.ArgumentParser(description="SOT-RM Path Sampling")
+parser = arg.ArgumentParser(description="SOT-RM TS Sampling")
 parser.add_argument('-i','--input', default='ctrl_sample.json')
-parser.add_argument('--test_rptrajs_path', type=str, default='../../../datasets/TS/t1x_test.rpgs', )
+parser.add_argument('--test_rpgs_path', '--test_rptrajs_path', type=str, default='../../../datasets/TS/Halo8_test.rpgs', )
 parser.add_argument('--inference_steps', type=int, default=128, choices=[1,2,4,8,16,32,64,128], )
 parser.add_argument('--n_samples', type=int, default=4, )
-parser.add_argument('--ckpt_path', type=str, default='./SOT-RM_TSNet.ckpt', )
+parser.add_argument('--ckpt_path', type=str, default='../../../models/TSNet_on_Halo8.ckpt', )
 parser.add_argument('--save_dir', type=str, default='./samples/', )
-parser.add_argument('--with_rp_coords', type=bool, default=True, )
+parser.add_argument('--with_rp_coords', type=parse_bool, default=True, )
 args=parser.parse_args()
 jsonfile=args.input
 GP=Update_PARAMS(GP,jsonfile)
 
-os.environ["CUDA_VISIBLE_DEVICES"]=GP.CUDA_VISIBLE_DEVICES
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", GP.CUDA_VISIBLE_DEVICES)
 torch.set_float32_matmul_precision("high")
 L.seed_everything(12345)
 
@@ -42,7 +43,7 @@ model=SCTS_Model(
                   with_dispersive_loss=False
                 )
 
-rpgs=RPGDataModule.load_rpgs(Path(args.test_rptrajs_path))
+rpgs=RPGDataModule.load_rpgs(Path(args.test_rpgs_path))
 
 for i,rpg in tqdm(enumerate(rpgs)):
     rmsd_mean,rmsd_min=model.Sample(rpg,

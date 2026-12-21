@@ -16,10 +16,14 @@ parser.add_argument('--dir', type=str, default='./T1X_finetune/samples/', )
 parser.add_argument('--output', type=str, default='./rmsd_summary.csv', )
 
 args = parser.parse_args()
+if not Path(args.dir).is_dir():
+    parser.error(f"Missing samples directory {args.dir}. Run sample.py first and check --dir.")
+output_csv = Path(args.output)
+output_csv.parent.mkdir(parents=True, exist_ok=True)
 
 GP.update()
 
-logfile=open(f"{args.dir}/{args.output}","w")
+logfile = output_csv.open("w")
 logfile.write("RXNID, Mean RMSD, Min RMSD\n")
 rpgs=RPGDataModule.load_rpgs(Path(args.test_rptrajs_path))
 mean_rmsds=[]
@@ -47,5 +51,7 @@ for idx, rpg in enumerate(rpgs):
     logfile.write(f"{rpg.rxnid},{mean_rmsd:.4f}, {min_rmsd:.4f}\n")
     logfile.flush()
           
+logfile.close()
+print(f"Summary written to {output_csv}")
 print ("Mean RMSD:", np.mean(mean_rmsds))
 print ("Median RMSD:", np.median(mean_rmsds))
