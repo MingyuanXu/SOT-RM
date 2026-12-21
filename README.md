@@ -59,7 +59,7 @@ Datasets are located in the `datasets/` directory, organized by two task types:
 ### TS Task Datasets
 
 - **RGD1-XTB_test.rpgs**: Test set from RGD1-XTB dataset, containing reaction graph data (`.rpgs` format)
-- **orgreact.rpgs** is an additional reaction graph file.
+- **Additional reaction graphs**: The file previously listed as `orgreact.rpgs` is named `t1+.rpgs` in the Figshare archive and `OrgReact.rpgs` on Google Drive. Use the exact filename and capitalization in the file path.
 - **t1x_test.rpgs**: Test set from T1X dataset
 - **t1x_test_rdkit.rpgs**: T1X dataset (RDKit processed version)
 - **t1x_test_xtb.rpgs**: T1X dataset (xTB processed version)
@@ -71,7 +71,8 @@ Datasets are located in the `datasets/` directory, organized by two task types:
 
 - `.rptrajs`: Reaction path trajectory data, including reactant, product, and complete trajectory information
 - `.rpgs`: Reaction graph data, including reactant, product, and reference transition state structures
-  These files can be downloaded from https://drive.google.com/drive/folders/1tg799JSqdU61DrY6E3HFmYf9FyWyl8lS?usp=drive_link or https://figshare.com/account/articles/33338826
+
+Download `datasets.zip` from [Figshare](https://figshare.com/articles/journal_contribution/SOT-RM/33338826) and extract it in the project root, or download the `datasets/` folder from [Google Drive](https://drive.google.com/drive/folders/1tg799JSqdU61DrY6E3HFmYf9FyWyl8lS?usp=drive_link).
 
 ## Model Training
 
@@ -426,7 +427,7 @@ The `models/` directory contains the following pretrained models:
 
    - TS model pretrained on RGD1-XTB and finetuned on Halo8
 
-These model checkpoints are avaliable from https://figshare.com/account/articles/33338826 or https://drive.google.com/drive/folders/1tg799JSqdU61DrY6E3HFmYf9FyWyl8lS?usp=drive_link
+Download the checkpoints from [Figshare](https://figshare.com/articles/journal_contribution/SOT-RM/33338826) or [Google Drive](https://drive.google.com/drive/folders/1tg799JSqdU61DrY6E3HFmYf9FyWyl8lS?usp=drive_link) and place the `.ckpt` files in `models/` under the project root.
 
 ### Model Selection Recommendations
 
