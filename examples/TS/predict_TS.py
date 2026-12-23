@@ -25,7 +25,10 @@ parser.add_argument('--ckpt_path', type=str, default='../../models/SOT-RM_TSNet.
 parser.add_argument('--save_dir', type=str, default='./samples/', )
 parser.add_argument('--inference_steps', type=int, default=128, choices=[1,2,4,8,16,32,64,128], )
 parser.add_argument('--n_samples', type=int, default=1, )
-parser.add_argument('--with_rp_coords', type=parse_bool, default=False, )
+parser.add_argument(
+    '--with_rp_coords', type=parse_bool, default=True,
+    help='Condition TSNet on aligned reactant and product 3D coordinates (default: True).'
+)
 parser.add_argument('--rxnid', type=str, default='test', )
 
 args=parser.parse_args()

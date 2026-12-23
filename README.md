@@ -359,7 +359,11 @@ Generated results include:
 
 ### TS Prediction
 
-Predict transition state structures for reactions:
+Supply aligned reactant and product XYZ files with corresponding atoms in the
+same order. By default, TSNet uses both sets of 3D coordinates as conditions
+(`--with_rp_coords True`). Set `--with_rp_coords False` to disable this
+conditioning. Both XYZ files are still needed to infer connectivity, and
+optimal transport still uses the reactant coordinates to align the initial noise.
 
 ```bash
 cd examples/TS
@@ -371,7 +375,7 @@ python predict_TS.py \
     --save_dir ./output/ \
     --inference_steps 128 \
     --n_samples 1 \
-    --with_rp_coords False \
+    --with_rp_coords True \
     --rxnid rxn7
 ```
 
